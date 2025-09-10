@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI チャット</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; background: #f5f5f5; }
+    #chat { border: 1px solid #ccc; padding: 10px; max-width: 500px; height: 300px; overflow-y: auto; background: #fff; margin-bottom: 10px; }
+    #message { width: 400px; padding: 5px; }
+    button { padding: 5px 10px; }
+    .user { color: blue; }
+    .ai { color: green; }
+    .msg { margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <h1>AI チャット</h1>
+
+  <div id="chat"></div>
+
+  <input type="text" id="message" placeholder="メッセージを入力">
+  <button id="send">送信</button>
+
+  <script>
+    const chatDiv = document.getElementById('chat');
+    const messageInput = document.getElementById('message');
+    const sendBtn = document.getElementById('send');
+
+    function addMessage(text, sender) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + sender;
+      div.textContent = text;
+      chatDiv.appendChild(div);
+      chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const msg = messageInput.value.trim();
+      if (!msg) return;
+      addMessage(msg, 'user');
+      messageInput.value = '';
+
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        const reply = data.reply || data.error || 'AIから返答がありません';
+        addMessage(reply, 'ai');
+      } catch (err) {
+        addMessage('通信エラー', 'ai');
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    messageInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+  </script>
+</body>
+</html>
